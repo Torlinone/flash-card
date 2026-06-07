@@ -1,8 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
+  --background: #f3f4f6;
   --foreground: #171717;
+  --panel: #ffffff;
+  --border: #e5e7eb;
+  --muted: #6b7280;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --danger: #dc2626;
+  --card-bg: #ffffff;
+  --card-border: #1f2937;
 }
 
 @theme inline {
@@ -12,15 +20,406 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html, body {
+  height: 100%;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont,
+    "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    Arial, sans-serif;
+}
+
+/* ============================================================
+   主页布局：左侧操作栏 + 右侧 A4 预览
+   ============================================================ */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 360px;
+  flex-shrink: 0;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow-y: auto;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.sidebar h1 {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.sidebar .subtitle {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: -10px;
+}
+
+.sidebar .section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+
+.main {
+  flex: 1;
+  padding: 24px;
+  overflow-x: auto;
+}
+
+.error-banner {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--muted);
+  padding: 80px 20px;
+  font-size: 16px;
+}
+
+/* ============================================================
+   按钮与表单
+   ============================================================ */
+.primary-btn {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.primary-btn:hover:not(:disabled) { background: var(--accent-hover); }
+.primary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.ghost-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--foreground);
+}
+.ghost-btn:hover { background: #f9fafb; }
+.ghost-btn.danger { color: var(--danger); border-color: #fecaca; }
+.ghost-btn.danger:hover { background: #fef2f2; }
+.ghost-btn.primary-ghost { color: var(--accent); border-color: #bfdbfe; }
+.ghost-btn.primary-ghost:hover { background: #eff6ff; }
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 4px 8px;
+}
+
+/* 输入区 */
+.word-input-panel { display: flex; flex-direction: column; gap: 8px; }
+.word-input-panel .label { font-size: 12px; color: var(--muted); }
+.word-textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: var(--font-geist-mono), monospace;
+  resize: vertical;
+}
+.word-textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+.word-input-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.word-count { font-size: 12px; color: var(--muted); }
+
+/* 设置面板 */
+.settings-panel { display: flex; flex-direction: column; gap: 10px; }
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.setting-row select {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 13px;
+  background: white;
+}
+.setting-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.print-btn { margin-top: 6px; }
+.hint { font-size: 11px; color: var(--muted); margin: 0; }
+
+.sidebar-row { display: flex; gap: 8px; }
+.sidebar-row .ghost-btn { flex: 1; }
+
+/* ============================================================
+   抽屉
+   ============================================================ */
+.drawer-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 100;
+  display: flex;
+  justify-content: flex-end;
+}
+.drawer {
+  width: 420px;
+  max-width: 90vw;
+  background: var(--panel);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -4px 0 16px rgba(0, 0, 0, 0.1);
+}
+.drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.drawer-header h3 { font-size: 16px; font-weight: 600; margin: 0; }
+.drawer-body { flex: 1; overflow-y: auto; padding: 12px 18px; }
+.drawer-footer { padding: 12px 18px; border-top: 1px solid var(--border); }
+.drawer-body .empty { color: var(--muted); text-align: center; padding: 40px 0; }
+
+.history-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.history-item {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.history-item-main { flex: 1; min-width: 0; }
+.history-item-time { font-size: 11px; color: var(--muted); }
+.history-item-preview {
+  font-size: 13px;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.history-item-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+/* ============================================================
+   A4 页面与卡片
+   ============================================================ */
+.print-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.a4-page {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 10mm;
+  background: white;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.cards-grid {
+  display: grid;
+  gap: 4mm;
+  flex: 1;
+}
+.cards-grid.per-1 { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+.cards-grid.per-2 { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+.cards-grid.per-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.cards-grid.per-6 { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); }
+.cards-grid.per-8 { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, 1fr); }
+
+.page-footer {
+  text-align: center;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 4mm;
+}
+
+/* 单张卡片 */
+.flash-card {
+  background: var(--card-bg);
+  border: 1.5px solid var(--card-border);
+  border-radius: 4mm;
+  padding: 4mm;
+  display: flex;
+  flex-direction: column;
+  gap: 2mm;
+  overflow: hidden;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  color: #111827;
+  font-size: 11pt;
+  line-height: 1.4;
+}
+
+/* 密度等级：根据每页张数缩放字号 */
+.flash-card.density-xl { font-size: 16pt; }
+.flash-card.density-lg { font-size: 13pt; }
+.flash-card.density-md { font-size: 11pt; }
+.flash-card.density-sm { font-size: 9.5pt; }
+.flash-card.density-xs { font-size: 8.5pt; }
+
+.flash-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 2mm;
+  border-bottom: 1px dashed #9ca3af;
+  padding-bottom: 1mm;
+}
+
+.flash-card-title { display: flex; align-items: baseline; gap: 4px; }
+.flash-card-title .word {
+  font-weight: 800;
+  font-size: 1.4em;
+  letter-spacing: 0.01em;
+}
+
+.flash-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9em;
+  color: #4b5563;
+  flex-wrap: wrap;
+}
+.flash-card-meta .ipa { font-family: var(--font-geist-mono), monospace; }
+.flash-card-meta .pos { font-style: italic; }
+
+.speak-btn,
+.edit-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  padding: 1px 6px;
+  font-size: 0.85em;
+}
+.speak-btn:hover, .edit-btn:hover { background: #f3f4f6; }
+
+.flash-card-meanings { display: flex; flex-direction: column; gap: 1mm; }
+.meaning-zh { font-weight: 600; color: #111827; }
+.meaning-en { color: #374151; font-size: 0.9em; font-style: italic; }
+
+.flash-card-examples {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+}
+.example { font-size: 0.92em; }
+.example-en { color: #1f2937; }
+.example-zh { color: #6b7280; font-size: 0.88em; }
+
+.flash-card-etymology,
+.synonyms,
+.antonyms {
+  font-size: 0.85em;
+  color: #4b5563;
+}
+.flash-card-etymology .label,
+.synonyms .label,
+.antonyms .label {
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.flash-card-syn-ant {
+  display: flex;
+  flex-direction: column;
+  gap: 1mm;
+  margin-top: auto;
+}
+
+/* 隐藏中文（背单词模式） */
+.flash-card.hide-zh .meaning-zh,
+.flash-card.hide-zh .example-zh {
+  visibility: hidden;
+}
+
+/* 编辑态输入控件 */
+.edit-input {
+  width: 100%;
+  border: 1px dashed var(--accent);
+  background: #f9fafb;
+  padding: 1px 4px;
+  font-size: inherit;
+  font-family: inherit;
+  color: inherit;
+  border-radius: 2px;
+  resize: vertical;
+  min-height: 1.2em;
+}
+.edit-input.word-input { font-weight: 800; font-size: 1.4em; width: auto; }
+.edit-input.ipa-input { width: auto; min-width: 120px; }
+.edit-input.pos-input { width: auto; min-width: 60px; }
+
+/* ============================================================
+   打印样式
+   ============================================================ */
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  body, html { background: white; }
+  .sidebar, .drawer-mask, .drawer, .no-print, .page-footer { display: none !important; }
+  .app-shell { display: block; }
+  .main { padding: 0; overflow: visible; }
+  .print-preview { gap: 0; }
+  .a4-page {
+    box-shadow: none;
+    margin: 0;
+    page-break-after: always;
+    break-after: page;
+    width: 210mm;
+    min-height: 297mm;
+  }
+  .a4-page:last-child { page-break-after: auto; break-after: auto; }
+  .flash-card { border-color: #111827; }
+  .edit-input { border-color: transparent; background: transparent; }
 }
